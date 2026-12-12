@@ -26,6 +26,7 @@ import { PROFILE } from "../data/profile";
 import { setDocumentMeta } from "../lib/documentMeta";
 import { ArrowUpRight, Play } from "lucide-react";
 import NotFound from "./NotFound";
+import { ProjectStatusPill } from "../components/ProjectStatusPill";
 
 const GLANCE_PROOF_LABELS = new Set([
 	"Status",
@@ -1035,9 +1036,34 @@ export default function CaseStudy() {
 						>
 							{project.title}
 						</h1>
-						<p className="max-w-2xl text-xl md:text-2xl text-muted-foreground italic border-l border-rose/20 pl-8 mb-12">
+						<p className="max-w-2xl text-xl md:text-2xl text-muted-foreground italic border-l border-rose/20 pl-8 mb-8">
 							{project.tagline}
 						</p>
+						{/* The lead answers a recruiter's first three questions: what it is, what I did, where to see it. */}
+						<div className="mb-12 max-w-2xl space-y-5">
+							<div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-body text-muted-foreground">
+								<ProjectStatusPill status={project.status} />
+								<span>
+									<span className="text-foreground">My role:</span> {project.role}
+								</span>
+							</div>
+							{links.live || links.github ? (
+								<div className="flex flex-wrap items-center gap-3">
+									{links.live ? (
+										<a href={links.live} target="_blank" rel="noopener noreferrer" className="btn-primary">
+											{project.status === "prototype" ? "Open the live demo" : `Open ${project.shortTitle ?? project.title}`}
+											<span aria-hidden="true"> ↗</span>
+										</a>
+									) : null}
+									{links.github ? (
+										<a href={links.github} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+											View the code<span className="sr-only"> for {project.title}</span>
+											<span aria-hidden="true"> ↗</span>
+										</a>
+									) : null}
+								</div>
+							) : null}
+						</div>
 					</motion.div>
 
 					{/* 1. CINEMATIC HERO IMAGE/VIDEO */}

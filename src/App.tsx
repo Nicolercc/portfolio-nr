@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
+import { Analytics } from "@vercel/analytics/react";
 import { useReducedMotion } from "./lib/motionPreference";
 import { Footer } from "./components/layouts/Footer";
 import { Navbar } from "./components/layouts/Navbar";
@@ -61,6 +62,10 @@ export default function App() {
 				<Route path="*" element={<NotFound />} />
 			</Routes>
 			<Footer />
+			{/* Cookieless page-view counts, served from this site's own domain (allowed by the CSP in vercel.json).
+			    Only on Vercel production builds: elsewhere /_vercel/insights/script.js does not exist. Vercel sets
+			    VITE_VERCEL_ENV for Vite projects; Web Analytics must be enabled in the Vercel project first. */}
+			{import.meta.env.VITE_VERCEL_ENV === "production" ? <Analytics /> : null}
 		</Suspense>
 		</MotionConfig>
 	);

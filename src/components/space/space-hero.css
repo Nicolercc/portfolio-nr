@@ -580,7 +580,8 @@
 
 @media (min-width: 1024px) {
 	.space-hero {
-		padding: 96px 48px 72px;
+		/* The intro lines up with the shared 80rem content column used by every other chapter. */
+		padding: 96px max(48px, calc((100% - 80rem) / 2 + 48px)) 72px;
 		min-height: max(100svh, 760px);
 	}
 	.space-hero__intro {
@@ -622,8 +623,10 @@
 		top: 0;
 		right: auto;
 		width: 340px;
-		max-height: none;
-		overflow: visible;
+		/* An opened receipt stays inside short laptop screens and scrolls within the caption. */
+		max-height: calc(100svh - 120px);
+		overflow-y: auto;
+		overscroll-behavior: contain;
 		transform: translate3d(-9999px, 0, 0);
 		animation: caption-in var(--dur-base) var(--ease-out) var(--dur-base) both;
 	}

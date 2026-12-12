@@ -184,9 +184,7 @@ export function Capabilities() {
 							<div className="w-8 h-8 rounded-full bg-rose/10 flex items-center justify-center">
 								<Globe className="w-4 h-4 text-rose" aria-hidden />
 							</div>
-							<span className="flex items-center gap-1.5 px-2 py-1 rounded-full border border-white/15 font-mono text-caption text-secondary-foreground">
-								NYC / remote
-							</span>
+							<p className="m-0 text-right text-sm text-foreground">New York City · open to remote</p>
 						</div>
 						<LocationGlobe className="w-full" size={180} />
 					</div>

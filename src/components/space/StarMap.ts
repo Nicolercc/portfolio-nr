@@ -701,7 +701,9 @@ export class StarMap {
 				const fit = (offset: number) => {
 					const halfWidth = el.offsetWidth / 2;
 					const box = { left: x - halfWidth, right: x + halfWidth, top: y + offset, bottom: y + offset + el.offsetHeight };
-					if (box.left < textColumn || box.right > w || box.top < 0 || box.bottom > h) return false;
+					// Labels keep a 16px inset from the map's edges so none touches the screen edge.
+					const inset = 16;
+					if (box.left < Math.max(textColumn, inset) || box.right > w - inset || box.top < 0 || box.bottom > h) return false;
 					if (occupied.some((other) => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top)) return false;
 					occupied.push(box);
 					return true;

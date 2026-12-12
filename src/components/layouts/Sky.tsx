@@ -81,6 +81,25 @@ function seeded(seed: number) {
 
 const rgba = (c: RGB, a: number) => `rgba(${c[0] | 0}, ${c[1] | 0}, ${c[2] | 0}, ${Math.max(0, a).toFixed(3)})`;
 
+const METEOR_KEY = "portfolio-meteor-seen";
+
+/** The shooting star welcomes a visitor once per session. Blocked storage just means it can play again. */
+function meteorSeenThisSession(): boolean {
+	try {
+		return sessionStorage.getItem(METEOR_KEY) === "true";
+	} catch {
+		return false;
+	}
+}
+
+function rememberMeteor() {
+	try {
+		sessionStorage.setItem(METEOR_KEY, "true");
+	} catch {
+		// Storage is blocked; the pass still happens only once on this page.
+	}
+}
+
 export function Sky({ mode = { kind: "home" } }: { mode?: SkyMode }) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const tint = mode.kind === "record" ? mode.tint : undefined;
@@ -102,8 +121,13 @@ export function Sky({ mode = { kind: "home" } }: { mode?: SkyMode }) {
 		let still = getReducedMotion();
 		let current = fixed ?? CH[0];
 		let raf = 0;
-		let meteor: { x: number; y: number; life: number } | null = null;
-		let meteorWait = 160;
+		// One pass per session, timed in milliseconds so slow devices see the same arc.
+		type Meteor = { x0: number; y0: number; dx: number; dy: number; len: number; width: number; born: number };
+		let meteor: Meteor | null = null;
+		let meteorDone = mode.kind !== "home" || meteorSeenThisSession();
+		let meteorAt = 0; // when the pass may start; set once the page is visible
+		const METEOR_DELAY = 1200;
+		const METEOR_LIFE = 1200;
 		const start = performance.now();
 
 		const build = () => {
@@ -162,7 +186,7 @@ export function Sky({ mode = { kind: "home" } }: { mode?: SkyMode }) {
 			// Idle twinkling only needs ~30fps; scrolling and chapter changes still draw every frame.
 			const scrolling = window.scrollY !== lastScroll;
 			lastScroll = window.scrollY;
-			if (!still && !scrolling && now - last < 32) {
+			if (!still && !scrolling && !meteor && now - last < 32) {
 				raf = requestAnimationFrame(draw);
 				return;
 			}
@@ -224,26 +248,50 @@ export function Sky({ mode = { kind: "home" } }: { mode?: SkyMode }) {
 				glow(W / 2, H * 0.96, W * 0.6, S.neb, 0.06 * S.limb);
 			}
 
-			// Shooting stars: Arrival only, never through the calm oval, never when paused.
-			if (!still && S.meteors > 0.5) {
-				if (!meteor && --meteorWait <= 0) meteor = { x: W * (0.6 + Math.random() * 0.35), y: H * Math.random() * 0.18, life: 0 };
+			// Shooting star: one pass per session in the Arrival chapter, starting below the nav,
+			// never through the calm oval behind the name, never when paused or hidden.
+			if (!still && !meteorDone && S.meteors > 0.5 && !document.hidden) {
+				if (!meteorAt) meteorAt = now + METEOR_DELAY;
+				if (!meteor && now >= meteorAt) {
+					const navBottom = document.querySelector<HTMLElement>('nav[aria-label="Primary"]')?.getBoundingClientRect().bottom ?? 64;
+					const phone = W < 640;
+					// Phones have a thin band above the oval, so the streak runs flatter and longer there.
+					const dir = phone ? { x: -1, y: 0.18 } : { x: -1, y: 0.43 };
+					const speed = phone ? 300 : 360; // px per second
+					const norm = Math.hypot(dir.x, dir.y);
+					meteor = {
+						x0: phone ? W + 20 : W * 0.9,
+						y0: navBottom + (phone ? 18 : 28),
+						dx: (dir.x / norm) * speed,
+						dy: (dir.y / norm) * speed,
+						len: phone ? 120 : 90,
+						width: phone ? 2 : 1.4,
+						born: now,
+					};
+					rememberMeteor();
+				}
 				if (meteor) {
-					meteor.x -= 7;
-					meteor.y += 3;
-					meteor.life += 1;
-					const g = ctx.createLinearGradient(meteor.x, meteor.y, meteor.x + 90, meteor.y - 38);
+					const age = (now - meteor.born) / 1000;
+					const x = meteor.x0 + meteor.dx * age;
+					const y = meteor.y0 + meteor.dy * age;
+					const ux = -meteor.dx / Math.hypot(meteor.dx, meteor.dy);
+					const uy = -meteor.dy / Math.hypot(meteor.dx, meteor.dy);
+					const g = ctx.createLinearGradient(x, y, x + ux * meteor.len, y + uy * meteor.len);
 					g.addColorStop(0, rgba(meteorColor, 0.9));
 					g.addColorStop(1, rgba(meteorColor, 0));
 					ctx.strokeStyle = g;
-					ctx.lineWidth = 1.4;
+					ctx.lineWidth = meteor.width;
 					ctx.beginPath();
-					ctx.moveTo(meteor.x, meteor.y);
-					ctx.lineTo(meteor.x + 90, meteor.y - 38);
+					ctx.moveTo(x, y);
+					ctx.lineTo(x + ux * meteor.len, y + uy * meteor.len);
 					ctx.stroke();
-					const d = ((meteor.x - oval.cx) / (oval.rx * 1.1)) ** 2 + ((meteor.y - oval.cy) / (oval.ry * 1.1)) ** 2;
-					if (meteor.life > 80 || d < 1) {
+					const d = ((x - oval.cx) / (oval.rx * 1.1)) ** 2 + ((y - oval.cy) / (oval.ry * 1.1)) ** 2;
+					if (now - meteor.born > METEOR_LIFE || d < 1 || x < -meteor.len) {
 						meteor = null;
-						meteorWait = 300 + Math.random() * 400;
+						meteorDone = true;
+						canvas.dataset.meteor = "done";
+					} else {
+						canvas.dataset.meteor = "active";
 					}
 				}
 			}
@@ -287,6 +335,7 @@ export function Sky({ mode = { kind: "home" } }: { mode?: SkyMode }) {
 		document.addEventListener("visibilitychange", kick);
 		const unsubscribe = subscribe((reduced) => {
 			still = reduced;
+			if (meteor) meteorDone = true;
 			meteor = null;
 			kick();
 		});

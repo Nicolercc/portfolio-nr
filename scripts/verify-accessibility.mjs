@@ -266,6 +266,21 @@ async function main() {
 			"Marquee animation should be disabled for reduced motion.",
 		);
 
+		// The shooting star never starts for reduced motion (its pass would begin ~1.2s after load).
+		await reduced.waitForTimeout(2000);
+		const reducedMeteor = await reduced.evaluate(() => document.querySelector("canvas[data-sky]")?.dataset.meteor ?? "none");
+		assert(reducedMeteor === "none", `The shooting star should not run for reduced motion (state: ${reducedMeteor}).`);
+
+		// With motion allowed it makes one pass, then never again in the same session.
+		const meteorPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+		await meteorPage.goto(baseUrl, { waitUntil: "networkidle" });
+		await meteorPage.waitForFunction(() => document.querySelector("canvas[data-sky]")?.dataset.meteor === "done", null, { timeout: 8000 });
+		await meteorPage.reload({ waitUntil: "networkidle" });
+		await meteorPage.waitForTimeout(2500);
+		const secondVisit = await meteorPage.evaluate(() => document.querySelector("canvas[data-sky]")?.dataset.meteor ?? "none");
+		assert(secondVisit === "none", `The shooting star should play once per session (second visit state: ${secondVisit}).`);
+		await meteorPage.close();
+
 		await assertPauseMotion(browser);
 
 		const forcedColors = await browser.newPage({

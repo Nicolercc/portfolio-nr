@@ -24,9 +24,13 @@ export function Contact() {
 				</p>
 				<a
 					href={mailtoHref}
-					className="inline-flex min-h-[44px] items-center gap-4 text-xl md:text-2xl hover:text-rose transition-colors duration-300 group"
+					className="inline-flex min-h-[44px] max-w-full items-center gap-3 text-lg sm:text-xl md:text-2xl hover:text-rose transition-colors duration-300 group"
 				>
-					{PROFILE.email}
+					{/* On small phones the address breaks after the @, not mid-word. */}
+					<span>
+						{PROFILE.email.split("@")[0]}@<wbr />
+						{PROFILE.email.split("@")[1]}
+					</span>
 					<ArrowRight className="group-hover:translate-x-2 transition-transform" />
 				</a>
 				<div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">

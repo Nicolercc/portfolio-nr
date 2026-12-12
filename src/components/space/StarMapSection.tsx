@@ -301,7 +301,7 @@ export default function StarMapSection() {
 					{active && mode === "webgl" ? "Arrow keys move to the next star. Esc goes back." : "Pick a star. Open a receipt."}
 				</p>
 
-				<p className="receipt-count">{RECEIPTS.length} receipts on this page</p>
+				<p className="receipt-count">{RECEIPTS.length} projects have a proof receipt</p>
 				{scene !== "unavailable" && mode !== "static" && (
 					<button type="button" className="btn-secondary" onClick={() => {
 						rememberList(true);

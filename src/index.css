@@ -452,34 +452,46 @@
 	}
 }
 
-/* Closing marquee: one slow loop of outlined type above Contact (D19). */
+/* Closing marquee: one glide when it scrolls into view, then it rests (D19). */
 .closing-marquee__track {
-	animation: marquee 60s linear infinite;
+	max-width: 80rem;
+	margin-inline: auto;
+}
+.closing-marquee__track[data-state="waiting"] {
+	opacity: 0;
+	transform: translateX(min(30vw, 400px));
+}
+.closing-marquee__track[data-state="glide"] {
+	animation: closing-glide 6s var(--ease-out) 1 both;
+}
+@keyframes closing-glide {
+	from {
+		opacity: 0;
+		transform: translateX(min(30vw, 400px));
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
 }
 .closing-marquee__text {
 	font-family: var(--font-serif);
 	font-weight: 400;
-	font-size: 64px;
+	font-size: clamp(44px, 8vw, 88px);
 	line-height: 1.1;
 	color: transparent;
-	-webkit-text-stroke: 1px color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+	-webkit-text-stroke: 1px color-mix(in srgb, var(--color-text-primary) 18%, transparent);
 }
 .closing-marquee__star {
 	font-size: 28px;
+	vertical-align: middle;
+	-webkit-text-stroke: 0;
 	color: color-mix(in srgb, var(--color-rose) 35%, transparent);
-}
-@media (min-width: 768px) {
-	.closing-marquee__text {
-		font-size: 96px;
-	}
-}
-@media (min-width: 1024px) {
-	.closing-marquee__text {
-		font-size: 128px;
-	}
 }
 html[data-motion="reduce"] .closing-marquee__track {
 	animation: none !important;
+	opacity: 1 !important;
+	transform: none !important;
 }
 
 /* The shared sky: one fixed layer behind every page (src/components/layouts/Sky.tsx). */

@@ -215,7 +215,8 @@ function* sourceFiles(dir) {
 
 export function auditMotionAndShape(files = [...sourceFiles(join(root, "src"))]) {
 	const problems = [];
-	const DURATIONS_CSS = /^(var\(--dur-(fast|base|slow)\)|0\.001ms|0s|60s)$/;
+	// 6s is the closing marquee's one-time glide (D19); it replaced the 60s loop.
+	const DURATIONS_CSS = /^(var\(--dur-(fast|base|slow)\)|0\.001ms|0s|6s)$/;
 	const FRAMER_DURATIONS = new Set(["0", "0.001", "0.15", "0.3", "0.7"]);
 	for (const file of files) {
 		const text = readFileSync(file, "utf8");

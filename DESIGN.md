@@ -107,5 +107,6 @@ Text never sits on busy imagery. The intro thins stars to about 20% inside a sof
 | 2026-11-21 | Space direction adopted; "The Public Record" (light, civic, no motion; branch `design-system`) rejected | Nicole wants ambitious visuals with a calm intro and clean structure |
 | 2026-11-21 | Soft intro first, star map second | The map is the signature piece; the first screen stays calm |
 | 2026-12-11 | Selected work second, star map third (replaces the entry above) | Recruiters reach proof first; the map stays one click away in the nav and right after the work |
+| 2026-12-11 | Closing marquee glides in once, then rests on the name | Contact gets a still screen; "Let's build something real" already lives in the Contact heading |
 | 2026-11-21 | Motion budget and Pause motion in the nav | Spectacle needs room; motion-sensitive visitors need a reachable off switch |
 | 2026-11-21 | One color source (`index.css` + `themeColors.ts`) | Canvas and WebGL colors drifted from CSS tokens |

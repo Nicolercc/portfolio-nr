@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { useReducedMotion } from "../../lib/motionPreference";
 import { Reveal } from "../ui/Reveal";
 import { getShowcaseProjects, type CaseStudyProject } from "../../data/projects";
+import { getStarColor, starCss } from "../../data/starSystems";
+import { ProjectStatusPill } from "../ProjectStatusPill";
 
 /* ─────────────────────────────────────────────
    SUB-COMPONENT: The Project Visuals
@@ -36,11 +38,21 @@ function ProjectVisuals({ project }: { project: CaseStudyProject }) {
 ───────────────────────────────────────────── */
 export function CaseStudyRow({ project, headingLevel = "h3" }: { project: CaseStudyProject; headingLevel?: "h2" | "h3" }) {
 	const Heading = headingLevel;
+	// The same color as the project's star on the map, so the card and the star read as one thing.
+	const color = project.onMap ? getStarColor(project.slug) : undefined;
 	return (
 		<Reveal as="article" id={headingLevel === "h3" ? `work-${project.slug}` : undefined} className="relative scroll-mt-24 py-8 lg:py-12">
 			<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
 				<div className="lg:col-span-5 lg:sticky lg:top-32">
-					<p className="mb-3 font-mono text-caption text-muted-foreground">{project.category}</p>
+					<div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+						<span
+							aria-hidden="true"
+							className="h-2 w-2 rounded-full bg-muted-foreground"
+							style={color ? { backgroundColor: starCss(color) } : undefined}
+						/>
+						<p className="m-0 font-mono text-caption text-muted-foreground">{project.category}</p>
+						<ProjectStatusPill status={project.status} />
+					</div>
 
 					<Heading className="text-4xl md:text-7xl font-serif font-normal leading-none mb-4 lg:mb-6">
 						{project.title}
@@ -50,17 +62,22 @@ export function CaseStudyRow({ project, headingLevel = "h3" }: { project: CaseSt
 						{project.outcome ?? project.tagline}
 					</p>
 
-					<p className="mb-6 lg:mb-10 font-mono text-caption text-muted-foreground">
+					<p className="mb-2 text-body text-muted-foreground max-w-md">
+						<span className="text-foreground">My role:</span> {project.role}
+					</p>
+
+					{/* Phones skip the stack line to stay inside the homepage length budget (D14); the role line matters more. */}
+					<p className="hidden md:block mb-6 lg:mb-10 font-mono text-caption text-muted-foreground">
 						{(project.keyStack ?? project.stack).slice(0, 4).join(" · ")}
 					</p>
 
-					<Link to={`/projects/${project.slug}`} className="text-link">
+					<Link to={`/projects/${project.slug}`} className="text-link mt-2 md:mt-0">
 						Read the case study <span aria-hidden="true">→</span>
 						<span className="sr-only"> for {project.title}</span>
 					</Link>
 				</div>
 
-				<div className="order-first lg:order-none lg:col-span-7">
+				<div className="lg:col-span-7">
 					<ProjectVisuals project={project} />
 				</div>
 			</div>
@@ -142,6 +159,11 @@ export function Projects() {
 					))}
 				</div>
 				<MoreWorkList compact />
+				<p className="mt-2">
+					<a href="#universe" className="text-link">
+						Explore the star map <span aria-hidden="true">↓</span>
+					</a>
+				</p>
 			</div>
 		</section>
 	);

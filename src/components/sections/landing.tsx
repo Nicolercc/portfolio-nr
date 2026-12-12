@@ -8,7 +8,7 @@ import "./landing.css";
  */
 export default function Landing() {
 	const handleScroll = () => {
-		const work = document.getElementById("universe");
+		const work = document.getElementById("work");
 		const reduceMotion = getReducedMotion();
 		if (work) {
 			work.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
@@ -37,7 +37,7 @@ export default function Landing() {
 				) : null}
 
 				<div className="landing__actions">
-					<a href="#universe" className="btn-primary">
+					<a href="#work" className="btn-primary">
 						See the work
 					</a>
 					<a
@@ -54,7 +54,7 @@ export default function Landing() {
 			<button
 				className="landing__scroll-cue"
 				onClick={handleScroll}
-				aria-label="Scroll to the star map"
+				aria-label="Scroll to selected work"
 			>
 				<span className="landing__scroll-label">scroll</span>
 				<span className="landing__scroll-arrow">↓</span>

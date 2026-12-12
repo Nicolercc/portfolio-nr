@@ -51,6 +51,9 @@ export function Navbar() {
 							<button onClick={() => scrollTo("work")} className={`${linkClass} inline-flex`}>
 								Work
 							</button>
+							<button onClick={() => scrollTo("universe")} className={`${linkClass} hidden md:inline-flex`}>
+								Star map
+							</button>
 							<button onClick={() => scrollTo("about")} className={`${linkClass} hidden sm:inline-flex`}>
 								About
 							</button>
@@ -77,6 +80,9 @@ export function Navbar() {
 						<>
 							<Link to="/projects" className={`${linkClass} inline-flex`}>
 								Work
+							</Link>
+							<Link to="/#universe" className={`${linkClass} hidden md:inline-flex`}>
+								Star map
 							</Link>
 							<Link to="/#about" className={`${linkClass} hidden sm:inline-flex`}>
 								About

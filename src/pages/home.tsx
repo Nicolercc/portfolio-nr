@@ -65,8 +65,8 @@ export default function Home() {
 			{/* 3. THE CONTENT: Ensure 'relative z-10' so it sits on top of the canvas */}
 			<main id="main-content" tabIndex={-1} className="relative z-10 focus:outline-none">
 				<Landing />
-				<StarMapSection />
 				<Projects />
+				<StarMapSection />
 				<Capabilities />
 				<Experience />
 				<Bento />

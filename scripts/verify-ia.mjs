@@ -70,7 +70,7 @@ async function main() {
 		// Navigation never depends on scrolling: Resume and Contact are reachable from the first screen.
 		const navAtTopVisible = await desktop.locator('nav[aria-label="Primary"]').isVisible();
 		assert(navAtTopVisible, "Primary nav must be visible at the top of the homepage.");
-		for (const label of ["Work", "Resume", "GitHub", "Contact"]) {
+		for (const label of ["Work", "Star map", "Resume", "GitHub", "Contact"]) {
 			await expectVisibleText(desktop, label);
 		}
 		await desktop.evaluate(() => window.scrollTo(0, 0));
@@ -81,7 +81,7 @@ async function main() {
 				href: link.getAttribute("href"),
 			})),
 		);
-		assert(ctas.some((link) => link.text === "See the work" && link.href === "#universe"), "Missing See the work CTA pointing at the star map.");
+		assert(ctas.some((link) => link.text === "See the work" && link.href === "#work"), "Missing See the work CTA pointing at selected work.");
 		assert(ctas.some((link) => link.text?.startsWith("Download resume") && link.href === "/Nicole_Rodriguez_Resume.pdf"), "Missing resume CTA.");
 		assert(ctas.length === 2, `Hero should expose exactly two primary actions, found ${ctas.length}.`);
 
@@ -91,8 +91,8 @@ async function main() {
 				.slice(0, 6),
 		);
 		assert(sectionOrder[0] === "landing", `Expected landing first, got ${sectionOrder[0]}.`);
-		assert(sectionOrder[1] === "universe", `Expected the star map after the landing, got ${sectionOrder[1]}.`);
-		assert(sectionOrder[2] === "work", `Expected work directly after the star map, got ${sectionOrder[2]}.`);
+		assert(sectionOrder[1] === "work", `Expected selected work after the landing, got ${sectionOrder[1]}.`);
+		assert(sectionOrder[2] === "universe", `Expected the star map directly after selected work, got ${sectionOrder[2]}.`);
 
 		const firstProject = await desktop.locator("#work article h3").first().textContent();
 		assert(firstProject?.trim() === "Sano", `Expected Sano as first work item, got ${firstProject}.`);
